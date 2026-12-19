@@ -30,6 +30,8 @@ in the source distribution for its full text.
 #define PROCESS_FLAG_LINUX_GPU       0x00100000
 #define PROCESS_FLAG_LINUX_CONTAINER 0x00200000
 
+struct GPUDevice_;
+
 typedef struct LinuxProcess_ {
    Process super;
    IOPriority ioPriority;
@@ -106,6 +108,14 @@ typedef struct LinuxProcess_ {
    float gpu_percent;
    /* Activity of GPU: 0 if active, otherwise time of last scan in milliseconds */
    uint64_t gpu_activityMs;
+   /* GPU memory resident for this process (all regions) in bytes */
+   unsigned long long int gpu_mem;
+   /* Part of gpu_mem resident in device local memory (VRAM) in bytes */
+   unsigned long long int gpu_vram;
+   /* Device gpu_vram is attributed to, owned by LinuxMachine */
+   struct GPUDevice_* gpu_vram_dev;
+   /* GPU usage was reported in timestamp cycles that could not be converted yet */
+   bool gpu_clock_pending;
 
    /* Autogroup scheduling (CFS) information */
    long int autogroup_id;

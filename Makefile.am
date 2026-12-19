@@ -191,6 +191,8 @@ linux_platform_headers = \
 	linux/CGroupUtils.h \
 	linux/Compat.h \
 	linux/GPU.h \
+	linux/GPUDevice.h \
+	linux/GPUStatsMeter.h \
 	linux/HugePageMeter.h \
 	linux/IOPriority.h \
 	linux/IOPriorityPanel.h \
@@ -220,6 +222,8 @@ linux_platform_sources = \
 	linux/CGroupUtils.c \
 	linux/Compat.c \
 	linux/GPU.c \
+	linux/GPUDevice.c \
+	linux/GPUStatsMeter.c \
 	linux/HugePageMeter.c \
 	linux/IOPriorityPanel.c \
 	linux/LibSensors.c \

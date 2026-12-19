@@ -49,6 +49,7 @@ in the source distribution for its full text.
 #include "TasksMeter.h"
 #include "UptimeMeter.h"
 #include "linux/Compat.h"
+#include "linux/GPUStatsMeter.h"
 #include "linux/IOPriority.h"
 #include "linux/IOPriorityPanel.h"
 #include "linux/LinuxMachine.h"
@@ -280,6 +281,8 @@ const MeterClass* const Platform_meterTypes[] = {
    &OpenRCUserMeter_class,
    &FileDescriptorMeter_class,
    &GPUMeter_class,
+   &GPUMemoryMeter_class,
+   &GPUStatsMeter_class,
    NULL
 };
 
@@ -429,6 +432,16 @@ void Platform_setGPUValues(Meter* this, double* totalUsage, unsigned long long* 
 
       *totalGPUTimeDiff = saturatingSub(lhost->curGpuTime, lhost->prevGpuTime);
       *totalUsage = 100.0 * (*totalGPUTimeDiff) / (1000 * 1000) / monotonictimeDelta;
+
+      if (lhost->gpuClockWarmup) {
+         // A GPU timestamp clock just became known (see linux/GPU.c): the
+         // whole usage history of its clients appeared in one scan.
+         for (i = 0; i < ARRAYSIZE(GPUMeter_engineData); i++)
+            GPUMeter_engineData[i].percentage = 0.0;
+         residuePercentage = 0.0;
+         *totalUsage = NAN;
+         *totalGPUTimeDiff = -1ULL;
+      }
 
       prevResidueTime = curResidueTime;
       prevMonotonicMs = host->monotonicMs;

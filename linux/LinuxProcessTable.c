@@ -42,6 +42,7 @@ in the source distribution for its full text.
 #include "linux/CGroupUtils.h"
 #include "linux/Compat.h"
 #include "linux/GPU.h"
+#include "linux/GPUDevice.h"
 #include "linux/LinuxMachine.h"
 #include "linux/LinuxProcess.h"
 #include "linux/Platform.h" // needed for GNU/hurd to get PATH_MAX  // IWYU pragma: keep
@@ -1800,6 +1801,7 @@ static bool LinuxProcessTable_recurseProcTree(LinuxProcessTable* this, openat_ar
          if (mainTask) {
             lp->gpu_time = mainTask->gpu_time;
             lp->gpu_percent = mainTask->gpu_percent;
+            lp->gpu_mem = mainTask->gpu_mem;
          } else {
             GPU_readProcessData(this, lp, procFd);
          }
@@ -1895,6 +1897,11 @@ void ProcessTable_goThroughEntries(ProcessTable* super) {
          engine->prevTime = engine->curTime;
          engine->curTime = 0;
       }
+
+      for (GPUDevice* dev = lhost->gpuDevices; dev; dev = dev->next)
+         dev->fdinfoVram = 0;
+
+      lhost->gpuClockWarmup = false;
    }
 
    /* PROCDIR is an absolute path */

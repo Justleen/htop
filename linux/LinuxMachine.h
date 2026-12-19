@@ -9,6 +9,7 @@ in the source distribution for its full text.
 
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdint.h>
 
 #include "Machine.h"
 #include "linux/ZramStats.h"
@@ -66,6 +67,17 @@ typedef struct GPUEngineData_ {
    struct GPUEngineData_* next;
 } GPUEngineData;
 
+/* Timestamp clock of a GPU reporting engine usage as drm-cycles/drm-total-cycles (e.g. Intel xe) */
+typedef struct GPUClockData_ {
+   char* pdev;                  /* PCI address of the device */
+   uint64_t refTimestamp;       /* first observed GPU timestamp */
+   uint64_t refMs;              /* monotonic time of the first observation */
+   double hz;                   /* estimated timestamp frequency, 0 if not yet known */
+   struct GPUClockData_* next;
+} GPUClockData;
+
+struct GPUDevice_;
+
 typedef struct LinuxMachine_ {
    Machine super;
 
@@ -95,6 +107,10 @@ typedef struct LinuxMachine_ {
 
    unsigned long long int prevGpuTime, curGpuTime;  /* total absolute GPU time in nano seconds */
    GPUEngineData* gpuEngineData;
+   GPUClockData* gpuClockData;
+   bool gpuClockWarmup;   /* a GPU timestamp clock became known during the last scan */
+   struct GPUDevice_* gpuDevices;
+   uint64_t gpuDevicesScanMs;
 
    ZfsArcStats zfs;
    ZramStats zram;

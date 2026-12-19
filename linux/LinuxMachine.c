@@ -31,6 +31,7 @@ in the source distribution for its full text.
 #include "UsersTable.h"
 
 #include "linux/Compat.h"
+#include "linux/GPUDevice.h"
 #include "linux/Platform.h" // needed for GNU/hurd to get PATH_MAX  // IWYU pragma: keep
 
 #ifdef HAVE_SENSORS_SENSORS_H
@@ -951,6 +952,16 @@ void Machine_delete(Machine* super) {
       free(gpuEngineData);
       gpuEngineData = next;
    }
+
+   GPUClockData* gpuClockData = this->gpuClockData;
+   while (gpuClockData) {
+      GPUClockData* next = gpuClockData->next;
+      free(gpuClockData->pdev);
+      free(gpuClockData);
+      gpuClockData = next;
+   }
+
+   GPUDevice_freeAll(this);
 
    free(this->cpuData);
    free(this);
